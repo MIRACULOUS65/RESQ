@@ -6,6 +6,7 @@ from tensorflow.keras.models import load_model
 import numpy as np
 import base64
 from io import BytesIO
+import traceback
 import os
 
 app = Flask(__name__)
@@ -79,7 +80,10 @@ def predict():
             })
 
         except Exception as e:
-            return jsonify({'error': f"An error occurred: {e}"}), 500
+            # Log the error and stack trace internally for debugging
+            print(f"[ERROR] Exception during prediction:\n{traceback.format_exc()}")
+            # Return only a generic error message to the user
+            return jsonify({'error': "An internal error occurred during prediction."}), 500
 
 if __name__ == "__main__":
     app.run(debug=True)
