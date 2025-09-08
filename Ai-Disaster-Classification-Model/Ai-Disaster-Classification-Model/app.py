@@ -24,10 +24,10 @@ try:
     model = load_model(MODEL_PATH)
     print("[INFO] Model loaded successfully.")
 except Exception as e:
-    print(f"[ERROR] Failed to load the model: {e}")
+    print(f"[ERROR] Failed to load the model:\n{traceback.format_exc()}")
     print("[ERROR] Please ensure the model file exists at the specified path and is a valid Keras model.")
     model = None
-    model_load_error = str(e)
+    model_load_error = "Failed to load the model due to an internal error."
 
 @app.route('/')
 def index():
@@ -36,9 +36,8 @@ def index():
 @app.route('/predict', methods=['POST'])
 def predict():
     if model is None:
-        error_message = 'Model not loaded.'
-        if model_load_error:
-            error_message = f"Model failed to load: {model_load_error}"
+        # Do not expose internal error details to the user
+        error_message = "Model is not available. Please try again later."
         return jsonify({'error': error_message}), 500
 
     if 'file' not in request.files:
